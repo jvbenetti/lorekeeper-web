@@ -97,11 +97,33 @@ export default function ChroniclesPage() {
                 </header>
 
                 <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[#e4e4e7]/85">
-                  {paragraphs.map((paragraph, pIndex) => (
-                    <p key={pIndex} className="leading-relaxed">
-                      {paragraph}
-                    </p>
-                  ))}
+                  {paragraphs.map((paragraph, pIndex) => {
+                    if (paragraph.trim() === '---') {
+                      return (
+                        <hr
+                          key={pIndex}
+                          className="my-6 border-[#c8aa6e]/25"
+                        />
+                      );
+                    }
+
+                    if (/^(I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s/.test(paragraph)) {
+                      return (
+                        <h4
+                          key={pIndex}
+                          className="pt-3 font-serif text-base sm:text-lg font-semibold tracking-wide text-[#c8aa6e]"
+                        >
+                          {paragraph}
+                        </h4>
+                      );
+                    }
+
+                    return (
+                      <p key={pIndex} className="leading-relaxed">
+                        {paragraph}
+                      </p>
+                    );
+                  })}
                 </div>
               </article>
             );
