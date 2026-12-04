@@ -56,4 +56,22 @@ export const CHRONICLES: Chronicle[] = [
       'Astor, Fragmento da Entidade',
     ],
   },
+  {
+    id: 'relato-penas-negras-campos-ermos',
+    title: 'RELATO DE ESTRADA — AS PENAS NEGRAS DOS CAMPOS ERMOS',
+    subtitle:
+      'Registro de Vigia • Rota dos Campos Ermos, 2417 d.Q. • Assunto: Ocorrências noturnas em acampamentos de viajantes.',
+    content: [
+      'Quem atravessa os Campos Ermos aprende depressa a desconfiar do silêncio. O vento ali costuma carregar poeira fina, cheiro de capim seco e o rangido distante de ossos antigos sob a terra rasa. Mas há noites em que até o vento recua — e são justamente essas as noites em que as penas aparecem.',
+      'No começo, tratei os boatos como superstição de mercadores cansados. Caravanas que pernoitavam entre as pedras partidas da planície diziam acordar com o fogo ainda em brasa, as sentinelas de pé e o perímetro intacto — nenhum rastro na lama, nenhum galho partido, nenhum bater de asas no céu cinzento. Ainda assim, ao abrirem os olhos na primeira luz da manhã, encontravam uma única pena negra.',
+      'Nunca são duas. Nunca estão sujas de cinza, orvalho ou terra. Aparecem pousadas com cuidado perturbador: sobre o peito de quem dormia, dobradas na borda da manta, enfiadas no couro da bainha ou cravadas na terra úmida exatamente diante da entrada da tenda.',
+      'Eu mesmo só passei a acreditar quando aconteceu com a nossa escolta, três dias além da última ruína de vigia. Montamos acampamento numa depressão seca, longe do vento. Fizemos turnos duplos; dois homens despertos a cada quarto da noite, olhos fixos no escuro e ouvidos atentos a qualquer estalo. Ninguém dormiu no posto. Ninguém viu uma sombra sequer cruzar a linha das tochas.',
+      'Ao amanhecer, o silêncio pesava sobre as tendas como chumbo. Quando sacudi o manto para recolher meus pertences, ela escorregou para a minha palma. Uma pena negra, lisa, fria ao toque — estreita e bem talhada, quase como aquelas que os escribas usam para escrever.',
+      'Procurei ao redor buscando algum corvo morto, alguma ave noturna que tivesse sobrevoado a fumaça. Nada. Quem conhece os Campos Ermos sabe que quase nenhum pássaro se arrisca a voar sobre aquelas terras estéreis, muito menos tão baixo a ponto de deixar algo dentro de uma tenda fechada.',
+      'Desde aquela manhã, comecei a ouvir outros sobreviventes com mais atenção. Os relatos nunca são iguais no que acontece depois, mas todos começam do mesmo jeito: um sono pesado demais, sem sonhos lembrados, seguido por um despertar gelado e a sensação incômoda de que alguém esteve inclinado a um palmo do seu rosto durante a madrugada, apenas observando.',
+      'Alguns queimam a pena assim que a veem — e juram que ela não solta fumaça, apenas se desfaz em pó escuro com cheiro de tinta velha e ferro. Outros a guardam no fundo da mochila, incapazes de jogá-la fora, como se temessem ofender seja lá o que a deixou ali. E há os que, dias depois de deixarem os Campos Ermos, acordam novamente no meio da noite certos de ouvir o arranhar leve de uma ponta seca escrevendo do lado de fora da porta.',
+      'Não sei se são aviso, marcação ou sentença. Só sei que os Campos Ermos não esquecem quem acende fogueira em seu ventre. Se precisar dormir sob aquele céu aberto, mantenha o fogo alto, não feche os olhos sozinho — e se acordar com uma pena negra ao alcance dos dedos, levante acampamento antes que o sol termine de subir.',
+      '(Trecho arrancado de um diário de batedor encontrado num marco de pedra na borda dos Campos Ermos — assinatura ilegível)',
+    ],
+  },
 ];
