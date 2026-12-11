@@ -1,7 +1,9 @@
 import type {
   HealthCheckResponse,
+  RegisterRequest,
   LoginRequest,
-  LoginResponse,
+  AuthResponse,
+  UserResponse,
   MinimalResource,
   EntityType,
   EntityResponse,
@@ -25,21 +27,37 @@ export const HEALTH_URL = BASE_URL.replace(/\/api\/v1\/?$/, '') + '/health';
 
 export const TOKEN_STORAGE_KEY = 'lorekeeper_jwt';
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export interface ApiFetchOptions extends RequestInit {
+  skipAuth?: boolean;
+}
+
 export async function apiFetch<T = unknown>(
   endpoint: string,
-  options: RequestInit = {}
+  options: ApiFetchOptions = {}
 ): Promise<T> {
+  const { skipAuth = false, ...fetchOptions } = options;
+
   const token =
-    typeof window !== 'undefined'
+    !skipAuth && typeof window !== 'undefined'
       ? window.localStorage.getItem(TOKEN_STORAGE_KEY)
       : null;
 
-  const headers = new Headers(options.headers);
+  const headers = new Headers(fetchOptions.headers);
 
   if (
-    options.body !== undefined &&
+    fetchOptions.body !== undefined &&
     !headers.has('Content-Type') &&
-    !(options.body instanceof FormData)
+    !(fetchOptions.body instanceof FormData)
   ) {
     headers.set('Content-Type', 'application/json');
   }
@@ -53,7 +71,7 @@ export async function apiFetch<T = unknown>(
     : `/${endpoint}`;
 
   const response = await fetch(`${BASE_URL}${normalizedEndpoint}`, {
-    ...options,
+    ...fetchOptions,
     headers,
   });
 
@@ -67,7 +85,7 @@ export async function apiFetch<T = unknown>(
     } catch {
       // Ignora falha ao fazer parse de JSON de erro
     }
-    throw new Error(errorMessage);
+    throw new ApiError(errorMessage, response.status);
   }
 
   if (response.status === 204) {
@@ -86,17 +104,29 @@ export const lorekeeperApi = {
   getHealth: async (): Promise<HealthCheckResponse> => {
     const res = await fetch(HEALTH_URL);
     if (!res.ok) {
-      throw new Error(`Health check falhou (${res.status})`);
+      throw new ApiError(`Health check falhou (${res.status})`, res.status);
     }
     return res.json();
   },
 
-  // Auth: POST /login
+  // --------------------------------------------------------------------------
+  // Auth
+  // --------------------------------------------------------------------------
+  register: (payload: RegisterRequest) =>
+    apiFetch<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      skipAuth: true,
+    }),
+
   login: (credentials: LoginRequest) =>
-    apiFetch<LoginResponse>('/login', {
+    apiFetch<AuthResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
+      skipAuth: true,
     }),
+
+  getMe: () => apiFetch<UserResponse>('/auth/me'),
 
   // --------------------------------------------------------------------------
   // Entities
