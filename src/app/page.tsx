@@ -69,7 +69,7 @@ const DEFAULT_MONSTER_STATS: MonsterStats = {
 };
 
 export default function CodexHomePage() {
-  const { isAdmin, login, logout, setTokenManually } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState<CodexTab>('entities');
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,15 +83,8 @@ export default function CodexHomePage() {
   const [health, setHealth] = useState<HealthCheckResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
 
-  // Modais (Login do Mestre & Criação Rápida via FAB)
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  // Modal de Criação Rápida via FAB
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
-
-  // Estado do Login
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [isSubmittingAuth, setIsSubmittingAuth] = useState(false);
 
   // Estado do Modal de Criação (FAB: POST /entities, /locations, /items)
   const [draftCategory, setDraftCategory] = useState<CodexTab>('entities');
@@ -193,24 +186,6 @@ export default function CodexHomePage() {
     if (cat === 'items') setDraftType('ARTIFACT');
   };
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    setIsSubmittingAuth(true);
-    try {
-      await login({ username, password });
-      setIsLoginModalOpen(false);
-      setUsername('');
-      setPassword('');
-    } catch (err) {
-      setLoginError(
-        err instanceof Error ? err.message : 'Falha na autenticação.'
-      );
-    } finally {
-      setIsSubmittingAuth(false);
-    }
-  };
-
   const handleCreateDraft = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draftName.trim()) return;
@@ -273,7 +248,7 @@ export default function CodexHomePage() {
     <div className="min-h-screen flex flex-col bg-[#09090b] text-[#e4e4e7]">
       {/* Cabeçalho Dark Fantasy */}
       <header className="sticky top-0 z-20 border-b border-[#c8aa6e]/30 bg-[#09090b]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="block text-[10px] uppercase tracking-[0.25em] text-[#c8aa6e]">
@@ -323,26 +298,37 @@ export default function CodexHomePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {isAdmin ? (
+            {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#c8aa6e]/40 bg-[#c8aa6e]/10 px-3 py-1 text-xs text-[#c8aa6e]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c8aa6e]/40 bg-[#c8aa6e]/10 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs text-[#c8aa6e]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#c8aa6e]" />
-                  Visão do Mestre
+                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <span className="hidden sm:inline">
+                    · {isAdmin ? 'Mestre' : 'Jogador'}
+                  </span>
                 </span>
                 <button
                   onClick={logout}
-                  className="rounded border border-[#c8aa6e]/40 px-3 py-1.5 text-xs font-medium text-[#e4e4e7] transition hover:border-[#c8aa6e] hover:bg-[#c8aa6e]/10"
+                  className="whitespace-nowrap rounded border border-[#c8aa6e]/40 px-3 py-1.5 text-xs font-medium text-[#e4e4e7] transition hover:border-[#c8aa6e] hover:bg-[#c8aa6e]/10"
                 >
                   Sair
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="rounded border border-[#c8aa6e]/60 bg-[#121216] px-3.5 py-1.5 font-serif text-xs uppercase tracking-widest text-[#c8aa6e] transition hover:bg-[#c8aa6e] hover:text-[#09090b]"
-              >
-                Acesso do Mestre
-              </button>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="whitespace-nowrap rounded border border-[#c8aa6e]/50 bg-[#121216] px-3 py-1.5 font-serif text-[11px] sm:text-xs uppercase tracking-widest text-[#c8aa6e] transition hover:border-[#c8aa6e] hover:bg-[#c8aa6e]/15"
+                >
+                  Entrar
+                </Link>
+                <Link
+                  href="/register"
+                  className="whitespace-nowrap rounded bg-[#c8aa6e] px-3 py-1.5 font-serif text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#09090b] transition hover:bg-[#c8aa6e]/90"
+                >
+                  Criar Conta
+                </Link>
+              </div>
             )}
           </div>
         </div>
@@ -500,78 +486,6 @@ export default function CodexHomePage() {
         >
           <span className="font-serif text-3xl leading-none">+</span>
         </button>
-      )}
-
-      {/* Modal de Login do Mestre (POST /login) */}
-      {isLoginModalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-md border border-[#c8aa6e]/50 bg-[#09090b] p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[#c8aa6e]/20 pb-3">
-              <h2 className="font-serif text-lg font-bold text-[#c8aa6e]">
-                Selo do Mestre (POST /login)
-              </h2>
-              <button
-                onClick={() => setIsLoginModalOpen(false)}
-                className="text-sm text-[#e4e4e7]/60 hover:text-[#e4e4e7]"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#c8aa6e] mb-1">
-                  Usuário
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full rounded border border-[#c8aa6e]/40 bg-[#121216] px-3 py-2 text-sm text-[#e4e4e7] focus:border-[#c8aa6e] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#c8aa6e] mb-1">
-                  Senha
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded border border-[#c8aa6e]/40 bg-[#121216] px-3 py-2 text-sm text-[#e4e4e7] focus:border-[#c8aa6e] focus:outline-none"
-                />
-              </div>
-
-              {loginError && (
-                <p className="text-xs text-red-400">{loginError}</p>
-              )}
-
-              <div className="flex flex-col gap-2 pt-2">
-                <button
-                  type="submit"
-                  disabled={isSubmittingAuth}
-                  className="w-full rounded bg-[#c8aa6e] py-2.5 font-serif text-xs font-bold uppercase tracking-widest text-[#09090b] transition hover:bg-[#c8aa6e]/90 disabled:opacity-50"
-                >
-                  {isSubmittingAuth ? 'Autenticando...' : 'Desbloquear Grimório'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTokenManually('dev-master-jwt-token');
-                    setIsLoginModalOpen(false);
-                  }}
-                  className="w-full rounded border border-[#c8aa6e]/30 py-2 text-[11px] text-[#e4e4e7]/70 hover:border-[#c8aa6e] hover:text-[#c8aa6e]"
-                >
-                  Simular Sessão do Mestre (Token de Teste)
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
       )}
 
       {/* Modal Completo de Criação (POST /entities, /locations, /items) */}
