@@ -1,6 +1,21 @@
+export type UserRole = 'PLAYER' | 'ADMIN';
 export type LocationType = 'CITY' | 'DUNGEON' | 'HOUSE' | 'CASTLE' | 'HISTORIC';
 export type EntityType = 'MONSTER' | 'NPC' | 'GOD' | 'DEMIGOD';
 export type ItemType = 'WEAPON' | 'ARMOR' | 'ARTIFACT' | 'POTION';
+
+export interface UserResponse {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface AuthResponse {
+  token: string;
+  token_type: 'Bearer';
+  expires_in: number;
+  user: UserResponse;
+}
 
 export interface MinimalResource {
   id: number;
@@ -97,14 +112,18 @@ export interface HealthCheckResponse {
   world: string;
 }
 
-export interface LoginRequest {
-  username: string;
+export interface RegisterRequest {
+  name: string;
+  email: string;
   password: string;
 }
 
-export interface LoginResponse {
-  token: string;
+export interface LoginRequest {
+  email: string;
+  password: string;
 }
+
+export type LoginResponse = AuthResponse;
 
 export interface ApiErrorResponse {
   error: string;
