@@ -294,6 +294,24 @@ export default function CodexHomePage() {
                 </svg>
                 Crônicas
               </Link>
+              <Link
+                href="/characters"
+                className="inline-flex items-center gap-1.5 rounded border border-[#c8aa6e]/35 bg-[#121216] px-2.5 py-1 font-serif text-[11px] uppercase tracking-widest text-[#c8aa6e] transition hover:border-[#c8aa6e] hover:bg-[#c8aa6e]/15"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-3.5 w-3.5"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                Fichas
+              </Link>
             </div>
           </div>
 
