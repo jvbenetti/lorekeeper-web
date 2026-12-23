@@ -4,6 +4,10 @@ import type {
   LoginRequest,
   AuthResponse,
   UserResponse,
+  CharacterSummaryResponse,
+  CharacterResponse,
+  CreateCharacterRequest,
+  UpdateCharacterRequest,
   MinimalResource,
   EntityType,
   EntityResponse,
@@ -127,6 +131,38 @@ export const lorekeeperApi = {
     }),
 
   getMe: () => apiFetch<UserResponse>('/auth/me'),
+
+  // --------------------------------------------------------------------------
+  // Characters (Fichas de Personagem D&D 5e)
+  // --------------------------------------------------------------------------
+  getCharacters: (params?: { all?: boolean }) => {
+    const searchParams = new URLSearchParams();
+    if (params?.all) searchParams.set('all', 'true');
+    const qs = searchParams.toString();
+    return apiFetch<CharacterSummaryResponse[]>(
+      `/characters${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  getCharacterById: (id: number | string) =>
+    apiFetch<CharacterResponse>(`/characters/${id}`),
+
+  createCharacter: (payload: CreateCharacterRequest) =>
+    apiFetch<CharacterResponse>('/characters', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateCharacter: (id: number | string, payload: UpdateCharacterRequest) =>
+    apiFetch<CharacterResponse>(`/characters/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCharacter: (id: number | string) =>
+    apiFetch<ApiMessageResponse>(`/characters/${id}`, {
+      method: 'DELETE',
+    }),
 
   // --------------------------------------------------------------------------
   // Entities
